@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState, type ComponentType } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, type ComponentType } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import Navbar, { type WorkspaceMenuKey } from "@/component/navbar";
+import WorkspaceHeader from "@/component/workspace-header";
 import { useAuth } from "@/context/LoginProvider";
 import DashboardContainer from "@/container/dashboard-container";
 import UsersContainer from "@/container/users-container";
@@ -11,6 +12,7 @@ import TagsContainer from "@/container/tags-container";
 import AuditLogsContainer from "@/container/audit-logs-container";
 import MyLeadsContainer from "@/container/my-leads-container";
 import MyProfileContainer from "@/container/my-profile-container";
+import { getWorkspacePath } from "@/lib/workspace-routes";
 import type { WorkspaceContainerProps } from "./types";
 import "@/container/shared/workspace-content.css";
 import "./style.css";
@@ -40,29 +42,46 @@ const pageTitles: Record<WorkspaceMenuKey, string> = {
 
 export default function WorkspaceContainer() {
   const router = useRouter();
+  const pathname = usePathname();
   const { isAuthenticated, isLoading, logout, user } = useAuth();
-  const [activeItem, setActiveItem] =
-    useState<WorkspaceMenuKey>("dashboard");
+  const requestedSection = pathname.split("/").filter(Boolean).slice(-1)[0];
+  const requestedItem =
+    requestedSection &&
+    Object.prototype.hasOwnProperty.call(containers, requestedSection)
+      ? (requestedSection as WorkspaceMenuKey)
+      : "dashboard";
+
+  const availableItems: WorkspaceMenuKey[] = user
+    ? user.role === "SUPER_ADMIN"
+      ? ["dashboard", "users", "leads", "tags", "audit-logs", "profile"]
+      : user.role === "SUB_ADMIN"
+        ? ["dashboard", "leads", "tags", "profile"]
+        : ["dashboard", "my-leads", "profile"]
+    : [];
+  const currentItem = availableItems.includes(requestedItem)
+    ? requestedItem
+    : "dashboard";
 
   useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
-      router.replace("/login");
+    if (isLoading) {
+      return;
     }
-  }, [isAuthenticated, isLoading, router]);
+
+    if (!isAuthenticated || !user) {
+      router.replace("/login");
+      return;
+    }
+
+    const targetPath = getWorkspacePath(user.role, currentItem);
+    if (pathname !== targetPath) {
+      router.replace(targetPath);
+    }
+  }, [currentItem, isAuthenticated, isLoading, pathname, router, user]);
 
   if (!user) {
     return <main className="workspace-loading">Opening your workspace...</main>;
   }
 
-  const availableItems: WorkspaceMenuKey[] =
-    user.role === "SUPER_ADMIN"
-      ? ["dashboard", "users", "leads", "tags", "audit-logs", "profile"]
-      : user.role === "SUB_ADMIN"
-        ? ["dashboard", "leads", "tags", "profile"]
-        : ["dashboard", "my-leads", "profile"];
-  const currentItem = availableItems.includes(activeItem)
-    ? activeItem
-    : "dashboard";
   const ActiveContainer = containers[currentItem];
 
   function handleLogout() {
@@ -75,18 +94,12 @@ export default function WorkspaceContainer() {
       <Navbar
         activeItem={currentItem}
         onLogout={handleLogout}
-        onNavigate={setActiveItem}
+        onNavigate={(item) => router.push(getWorkspacePath(user.role, item))}
         user={user}
         variant="role"
       />
       <main className="workspace-main">
-        <header className="workspace-header">
-          <div>
-            <p className="workspace-eyebrow">ITR LEAD MANAGEMENT</p>
-            <h1>{pageTitles[currentItem]}</h1>
-          </div>
-          <span className="workspace-role">{user.role.replaceAll("_", " ")}</span>
-        </header>
+        <WorkspaceHeader title={pageTitles[currentItem]} user={user} />
         <ActiveContainer
           key={currentItem}
           onLogout={handleLogout}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, type ReactNode } from "react";
+import "./style.css";
 
 type WorkspaceModalProps = {
   title: string;

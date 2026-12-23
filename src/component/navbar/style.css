@@ -35,7 +35,7 @@
 
 .brand-name {
   color: #1b2c40;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
   letter-spacing: -0.035em;
   white-space: nowrap;
@@ -50,7 +50,7 @@
   align-items: center;
   color: #65758a;
   display: flex;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   gap: 9px;
 }
@@ -95,7 +95,7 @@
 }
 
 .app-brand .brand-name {
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .role-navigation {
@@ -106,7 +106,7 @@
 
 .sidebar-role-label {
   color: #8693a2;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.1em;
   margin: 0 10px 12px;
@@ -130,7 +130,7 @@
   color: #506177;
   cursor: pointer;
   display: block;
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.4;
   padding: 8px 10px;
   text-align: left;
@@ -174,7 +174,7 @@
   color: #315a75;
   display: flex;
   flex: 0 0 32px;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   height: 32px;
   justify-content: center;
@@ -197,27 +197,30 @@
 
 .user-details strong {
   color: #24384d;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
 }
 
 .user-details span {
   color: #7c8998;
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .logout-button {
-  background: transparent;
-  border: 0;
-  color: #65758a;
+  background: #fff0ef;
+  border: 1px solid #f4d0cd;
+  border-radius: 8px;
+  color: #a33e3e;
   cursor: pointer;
-  font-size: 10px;
+  font-size: 12px;
   margin: 10px 0 0 41px;
-  padding: 2px 0;
+  padding: 7px 12px;
+  transition: background-color 140ms ease, border-color 140ms ease;
 }
 
 .logout-button:hover {
-  color: #a33e3e;
+  background: #ffe4e1;
+  border-color: #eab8b3;
 }
 
 @media (max-width: 760px) {
@@ -287,6 +290,6 @@
   }
 
   .brand-name {
-    font-size: 12px;
+    font-size: 13px;
   }
 }

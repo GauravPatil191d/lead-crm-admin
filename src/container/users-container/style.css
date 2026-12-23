@@ -1,0 +1,22 @@
+.users-container {
+  min-width: 0;
+  width: 100%;
+}
+
+.users-container .user-status-option {
+  align-items: center;
+  color: #53677c;
+  display: flex;
+  gap: 8px;
+}
+
+.users-container .user-status-option input {
+  accent-color: #1d5b83;
+  background: transparent;
+  border: 0;
+  flex: 0 0 auto;
+  height: 16px;
+  min-height: 0;
+  padding: 0;
+  width: 16px;
+}

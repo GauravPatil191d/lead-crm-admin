@@ -7,48 +7,14 @@
 .workspace-main {
   flex: 1;
   min-width: 0;
-  padding: 38px clamp(24px, 5vw, 64px);
-}
-
-.workspace-header {
-  align-items: flex-start;
-  border-bottom: 1px solid #e1e7ed;
-  display: flex;
-  justify-content: space-between;
-  padding-bottom: 22px;
-}
-
-.workspace-eyebrow {
-  color: #78889a;
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.13em;
-  margin: 0 0 10px;
-}
-
-.workspace-header h1 {
-  color: #20354a;
-  font-size: 26px;
-  font-weight: 600;
-  letter-spacing: -0.04em;
-  margin: 0;
-}
-
-.workspace-role {
-  background: #e8eff4;
-  border-radius: 20px;
-  color: #315a75;
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  padding: 7px 11px;
+  padding: 32px clamp(24px, 4vw, 56px);
 }
 
 .workspace-loading {
   align-items: center;
   color: #52667b;
   display: flex;
-  font-size: 13px;
+  font-size: 15px;
   justify-content: center;
   min-height: 100vh;
 }

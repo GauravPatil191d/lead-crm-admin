@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import WorkspaceModal from "@/component/workspace-modal";
 import {
   type CreatedUser,
@@ -8,6 +8,7 @@ import {
   useUsers,
 } from "@/context/UserProvider";
 import type { WorkspaceContainerProps } from "@/container/workspace-container/types";
+import "./style.css";
 
 const userRoles: UserRole[] = ["SUPER_ADMIN", "SUB_ADMIN", "SUPPORT_AGENT"];
 
@@ -29,20 +30,50 @@ function formatDate(value?: string) {
 }
 
 export default function UsersContainer({ user }: WorkspaceContainerProps) {
-  const { createUser, isLoading } = useUsers();
-  const [createdUsers, setCreatedUsers] = useState<CreatedUser[]>([]);
+  const {
+    createUser,
+    deleteUser,
+    error,
+    getAllUsers,
+    getUserById,
+    isLoading,
+    successMessage,
+    updateUser,
+    users,
+  } = useUsers();
+  const [hasLoadedUsers, setHasLoadedUsers] = useState(false);
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<CreatedUser | null>(null);
-  const [notice, setNotice] = useState("");
+  const [editingUser, setEditingUser] = useState<CreatedUser | null>(null);
   const [submitError, setSubmitError] = useState("");
+  const canManageUsers = user.role === "SUPER_ADMIN";
+
+  useEffect(() => {
+    if (!canManageUsers) {
+      setHasLoadedUsers(true);
+      return;
+    }
+
+    let isMounted = true;
+
+    void getAllUsers(1, 100).finally(() => {
+      if (isMounted) {
+        setHasLoadedUsers(true);
+      }
+    });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [canManageUsers, getAllUsers]);
 
   const visibleUsers = useMemo(() => {
     const query = search.trim().toLowerCase();
 
-    return createdUsers.filter((item) => {
+    return users.filter((item) => {
       const matchesSearch =
         !query ||
         `${item.name} ${item.email} ${item.number}`.toLowerCase().includes(query);
@@ -54,7 +85,7 @@ export default function UsersContainer({ user }: WorkspaceContainerProps) {
 
       return matchesSearch && matchesRole && matchesStatus;
     });
-  }, [createdUsers, roleFilter, search, statusFilter]);
+  }, [users, roleFilter, search, statusFilter]);
 
   async function handleCreate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -70,7 +101,7 @@ export default function UsersContainer({ user }: WorkspaceContainerProps) {
     }
 
     try {
-      const createdUser = await createUser({
+      await createUser({
         name: String(formData.get("name") ?? "").trim(),
         email: String(formData.get("email") ?? "").trim(),
         number: String(formData.get("number") ?? "").trim(),
@@ -78,15 +109,6 @@ export default function UsersContainer({ user }: WorkspaceContainerProps) {
         role: selectedRole,
       });
 
-      if (createdUser) {
-        setCreatedUsers((current) => [createdUser, ...current]);
-      }
-
-      setNotice(
-        createdUser
-          ? "User created. The directory shows users returned during this visit; a list endpoint is still needed for a complete directory."
-          : "User created. A list endpoint is still needed to refresh the directory.",
-      );
       setIsCreateOpen(false);
     } catch (error: unknown) {
       setSubmitError(
@@ -95,33 +117,139 @@ export default function UsersContainer({ user }: WorkspaceContainerProps) {
     }
   }
 
+  async function handleUpdate(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!editingUser) {
+      return;
+    }
+
+    const userId = editingUser.id ?? editingUser._id;
+    if (!userId) {
+      setSubmitError("This user does not have a valid ID.");
+      return;
+    }
+
+    const formData = new FormData(event.currentTarget);
+    const selectedRole = userRoles.find(
+      (role) => role === formData.get("role"),
+    );
+
+    if (!selectedRole) {
+      setSubmitError("Choose a valid user role.");
+      return;
+    }
+
+    const password = String(formData.get("password") ?? "");
+
+    try {
+      await updateUser(userId, {
+        name: String(formData.get("name") ?? "").trim(),
+        email: String(formData.get("email") ?? "").trim(),
+        number: String(formData.get("number") ?? "").trim(),
+        role: selectedRole,
+        isActive: formData.get("isActive") === "on",
+        ...(password ? { password } : {}),
+      });
+      setEditingUser(null);
+      setSubmitError("");
+    } catch (error: unknown) {
+      setSubmitError(
+        error instanceof Error ? error.message : "Unable to update user.",
+      );
+    }
+  }
+
+  async function handleDelete(item: CreatedUser) {
+    const userId = item.id ?? item._id;
+    if (!userId) {
+      setSubmitError("This user does not have a valid ID.");
+      return;
+    }
+    if (userId === user.id) {
+      setSubmitError("You cannot delete the account you are currently using.");
+      return;
+    }
+    if (!window.confirm(`Delete the user "${item.name}"?`)) {
+      return;
+    }
+
+    try {
+      await deleteUser(userId);
+      setSubmitError("");
+    } catch (error: unknown) {
+      setSubmitError(
+        error instanceof Error ? error.message : "Unable to delete user.",
+      );
+    }
+  }
+
+  async function handleView(item: CreatedUser) {
+    const userId = item.id ?? item._id;
+    if (!userId) {
+      setSubmitError("This user does not have a valid ID.");
+      return;
+    }
+
+    try {
+      setSelectedUser(await getUserById(userId));
+      setSubmitError("");
+    } catch {
+      setSelectedUser(null);
+    }
+  }
+
+  if (!canManageUsers) {
+    return (
+      <section className="workspace-page users-container" aria-label="User management">
+        <p className="inline-notice inline-notice-error" role="alert">
+          You do not have permission to manage users.
+        </p>
+      </section>
+    );
+  }
+
   return (
     <section
-      className="workspace-page"
+      className="workspace-page users-container"
       aria-label={`User management for ${user.name}`}
     >
       <div className="page-toolbar">
         <div>
           <p className="page-description">
-            Manage the users in your organization.
+            Manage the users in your organization. The directory is loaded from
+            your workspace.
           </p>
         </div>
         <div className="page-actions">
-          <button
-            className="button-primary"
-            onClick={() => {
-              setSubmitError("");
-              setNotice("");
-              setIsCreateOpen(true);
-            }}
-            type="button"
-          >
-            + Add User
-          </button>
+          {canManageUsers ? (
+            <button
+              className="button-primary"
+              disabled={isLoading}
+              onClick={() => {
+                setSubmitError("");
+                setIsCreateOpen(true);
+              }}
+              type="button"
+            >
+              + Add User
+            </button>
+          ) : null}
         </div>
       </div>
 
-      {notice ? <p className="inline-notice" role="status">{notice}</p> : null}
+      {successMessage ? (
+        <p className="inline-notice" role="status">{successMessage}</p>
+      ) : null}
+      {error && !submitError ? (
+        <p className="inline-notice inline-notice-error" role="alert">
+          {error}
+        </p>
+      ) : null}
+      {submitError && !isCreateOpen && !editingUser ? (
+        <p className="inline-notice inline-notice-error" role="alert">
+          {submitError}
+        </p>
+      ) : null}
 
       <div className="filter-panel">
         <div className="filter-control">
@@ -181,8 +309,13 @@ export default function UsersContainer({ user }: WorkspaceContainerProps) {
               {visibleUsers.length === 0 ? (
                 <tr>
                   <td className="table-empty" colSpan={7}>
-                    No user records are available. User listing requires a
-                    backend list endpoint.
+                    {!hasLoadedUsers || isLoading
+                      ? "Loading users..."
+                      : error
+                        ? "Unable to load users. Please retry."
+                        : users.length === 0
+                          ? "No users were found."
+                          : "No users match the selected filters."}
                   </td>
                 </tr>
               ) : (
@@ -204,26 +337,30 @@ export default function UsersContainer({ user }: WorkspaceContainerProps) {
                       <div className="table-actions">
                         <button
                           className="text-button"
-                          onClick={() => setSelectedUser(item)}
+                          disabled={isLoading}
+                          onClick={() => void handleView(item)}
                           type="button"
                         >
                           View
                         </button>
                         <button
                           className="text-button"
-                          disabled
-                          title="User update endpoint is not available."
+                          disabled={isLoading}
+                          onClick={() => {
+                            setSubmitError("");
+                            setEditingUser(item);
+                          }}
                           type="button"
                         >
                           Edit
                         </button>
                         <button
-                          className="text-button"
-                          disabled
-                          title="User status endpoint is not available."
+                          className="text-button text-button-danger"
+                          disabled={isLoading || (item.id ?? item._id) === user.id}
+                          onClick={() => void handleDelete(item)}
                           type="button"
                         >
-                          {item.isActive ? "Deactivate" : "Activate"}
+                          Delete
                         </button>
                       </div>
                     </td>
@@ -234,8 +371,10 @@ export default function UsersContainer({ user }: WorkspaceContainerProps) {
           </table>
         </div>
         <div className="table-footer">
-          <span>{visibleUsers.length} users shown</span>
-          <span>Activate/deactivate requires a backend endpoint</span>
+          <span>
+            {visibleUsers.length} of {users.length} users shown
+          </span>
+          <span>All pages are loaded from the server</span>
         </div>
       </div>
 
@@ -316,6 +455,104 @@ export default function UsersContainer({ user }: WorkspaceContainerProps) {
               </button>
               <button className="button-primary" disabled={isLoading} type="submit">
                 {isLoading ? "Creating..." : "Create User"}
+              </button>
+            </div>
+          </form>
+        </WorkspaceModal>
+      ) : null}
+
+      {editingUser ? (
+        <WorkspaceModal
+          onClose={() => setEditingUser(null)}
+          title={`Edit ${editingUser.name}`}
+        >
+          <form className="workspace-form" onSubmit={handleUpdate}>
+            <div className="workspace-form-grid">
+              <div className="workspace-form-field">
+                <label htmlFor="edit-user-name">Full name</label>
+                <input
+                  autoComplete="name"
+                  defaultValue={editingUser.name}
+                  id="edit-user-name"
+                  name="name"
+                  required
+                />
+              </div>
+              <div className="workspace-form-field">
+                <label htmlFor="edit-user-email">Email address</label>
+                <input
+                  autoComplete="email"
+                  defaultValue={editingUser.email}
+                  id="edit-user-email"
+                  name="email"
+                  required
+                  type="email"
+                />
+              </div>
+              <div className="workspace-form-field">
+                <label htmlFor="edit-user-number">Phone number</label>
+                <input
+                  autoComplete="tel"
+                  defaultValue={editingUser.number}
+                  id="edit-user-number"
+                  name="number"
+                  required
+                  type="tel"
+                />
+              </div>
+              <div className="workspace-form-field">
+                <label htmlFor="edit-user-role">Role</label>
+                <select
+                  defaultValue={editingUser.role}
+                  id="edit-user-role"
+                  name="role"
+                >
+                  {userRoles.map((role) => (
+                    <option key={role} value={role}>
+                      {roleLabels[role]}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="workspace-form-field">
+                <label htmlFor="edit-user-password">
+                  New password (leave blank to keep current)
+                </label>
+                <input
+                  autoComplete="new-password"
+                  id="edit-user-password"
+                  minLength={8}
+                  name="password"
+                  type="password"
+                />
+              </div>
+              <label className="workspace-form-field">
+                <span>Account status</span>
+                <span className="user-status-option">
+                  <input
+                    defaultChecked={editingUser.isActive ?? true}
+                    name="isActive"
+                    type="checkbox"
+                  />
+                  Active
+                </span>
+              </label>
+            </div>
+            {submitError ? (
+              <p className="inline-notice inline-notice-error" role="alert">
+                {submitError}
+              </p>
+            ) : null}
+            <div className="workspace-form-actions">
+              <button
+                className="button-secondary"
+                onClick={() => setEditingUser(null)}
+                type="button"
+              >
+                Cancel
+              </button>
+              <button className="button-primary" disabled={isLoading} type="submit">
+                {isLoading ? "Saving..." : "Save Changes"}
               </button>
             </div>
           </form>

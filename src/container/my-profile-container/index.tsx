@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import WorkspaceModal from "@/component/workspace-modal";
 import type { UserRole } from "@/context/LoginProvider";
 import type { WorkspaceContainerProps } from "@/container/workspace-container/types";
+import "./style.css";
 
 const roleLabels: Record<UserRole, string> = {
   SUPER_ADMIN: "Super Admin",
@@ -35,13 +36,13 @@ export default function MyProfileContainer({
   }
 
   return (
-    <section className="workspace-page" aria-label="My profile">
+    <section className="workspace-page my-profile-container" aria-label="My profile">
       <div className="page-toolbar">
         <p className="page-description">
           Review your account details and security settings.
         </p>
         <div className="page-actions">
-          <button
+          {/* <button
             className="button-secondary"
             onClick={() => {
               setNotice("");
@@ -50,7 +51,7 @@ export default function MyProfileContainer({
             type="button"
           >
             Change Password
-          </button>
+          </button> */}
           <button className="button-danger" onClick={onLogout} type="button">
             Logout
           </button>

@@ -1,0 +1,47 @@
+.my-leads-container {
+  min-width: 0;
+  width: 100%;
+}
+
+.my-leads-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-bottom: 14px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.my-leads-note {
+  background: #f7f9fb;
+  border: 1px solid #e2e8ee;
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.my-leads-note p {
+  color: #34495e;
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.my-leads-note-actions {
+  align-items: center;
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.my-leads-note-actions time {
+  color: #718094;
+  font-size: 11px;
+  margin-right: auto;
+}
+
+.my-leads-notes-empty {
+  color: #718094;
+  font-size: 13px;
+  margin: 0;
+}

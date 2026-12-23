@@ -1,0 +1,87 @@
+.workspace-header {
+  align-items: center;
+  background: #fff;
+  border: 1px solid #e4e9ef;
+  border-radius: 14px;
+  box-shadow: 0 8px 26px rgb(23 40 62 / 4%);
+  display: flex;
+  gap: 24px;
+  justify-content: space-between;
+  padding: 22px 26px;
+}
+
+.workspace-header-copy {
+  min-width: 0;
+}
+
+.workspace-greeting {
+  color: #64758a;
+  font-size: 14px;
+  line-height: 1.4;
+  margin: 0 0 2px;
+}
+
+.workspace-header h1 {
+  color: #20354a;
+  font-size: 29px;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  margin: 0;
+}
+
+.workspace-header-meta {
+  align-items: flex-end;
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.workspace-role {
+  background: #e8eff4;
+  border-radius: 999px;
+  color: #315a75;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 6px 11px;
+}
+
+.workspace-clock {
+  color: #24394e;
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  margin-top: 5px;
+}
+
+.workspace-date {
+  color: #7a8998;
+  font-size: 12px;
+}
+
+@media (max-width: 760px) {
+  .workspace-header {
+    align-items: flex-start;
+    padding: 18px;
+  }
+
+  .workspace-header h1 {
+    font-size: 25px;
+  }
+
+  .workspace-header-meta {
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 480px) {
+  .workspace-header {
+    flex-direction: column;
+  }
+
+  .workspace-header-meta {
+    align-items: flex-start;
+  }
+}

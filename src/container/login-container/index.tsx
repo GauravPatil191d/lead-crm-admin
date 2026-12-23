@@ -5,18 +5,19 @@ import { useRouter } from "next/navigation";
 import Header from "@/component/header";
 import Navbar from "@/component/navbar";
 import { useAuth } from "@/context/LoginProvider";
+import { getWorkspacePath } from "@/lib/workspace-routes";
 import "./style.css";
 
 export default function LoginContainer() {
   const router = useRouter();
-  const { isAuthenticated, isLoading, login } = useAuth();
+  const { isAuthenticated, isLoading, login, user } = useAuth();
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (isAuthenticated) {
-      router.replace("/dashboard");
+    if (isAuthenticated && user) {
+      router.replace(getWorkspacePath(user.role, "dashboard"));
     }
-  }, [isAuthenticated, router]);
+  }, [isAuthenticated, router, user]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -24,10 +25,11 @@ export default function LoginContainer() {
     const formData = new FormData(event.currentTarget);
     const email = String(formData.get("email") ?? "");
     const password = String(formData.get("password") ?? "");
+    const rememberMe = formData.get("remember") === "on";
 
     try {
-      await login(email, password);
-      router.replace("/dashboard");
+      const authenticatedUser = await login(email, password, rememberMe);
+      router.replace(getWorkspacePath(authenticatedUser.role, "dashboard"));
     } catch (error: unknown) {
       setSubmitError(
         error instanceof Error

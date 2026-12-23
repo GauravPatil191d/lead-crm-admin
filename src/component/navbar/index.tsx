@@ -1,20 +1,17 @@
 import type { AuthUser, UserRole } from "@/context/LoginProvider";
+import {
+  getWorkspacePath,
+  type WorkspaceMenuKey,
+} from "@/lib/workspace-routes";
 import Link from "next/link";
-import "./navbar.css";
+import "./style.css";
+
+export type { WorkspaceMenuKey } from "@/lib/workspace-routes";
 
 type NavigationItem = {
   key: WorkspaceMenuKey;
   label: string;
 };
-
-export type WorkspaceMenuKey =
-  | "dashboard"
-  | "users"
-  | "leads"
-  | "tags"
-  | "audit-logs"
-  | "my-leads"
-  | "profile";
 
 type BrandNavbarProps = {
   variant?: "brand";
@@ -72,11 +69,7 @@ export default function Navbar(props: NavbarProps) {
       <aside className="app-sidebar">
         <Link
           className="app-brand"
-          href="/dashboard"
-          onClick={(event) => {
-            event.preventDefault();
-            props.onNavigate("dashboard");
-          }}
+          href={getWorkspacePath(props.user.role, "dashboard")}
         >
           <span className="brand-mark" aria-hidden="true">
             <svg viewBox="0 0 32 32" fill="none">
